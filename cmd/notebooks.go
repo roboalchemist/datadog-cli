@@ -388,15 +388,17 @@ func runNotebooksCreate(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("--name is required")
 	}
 
-	client := newClient()
-	opts := GetOutputOptions()
-
+	// Validate/construct the request body before resolving credentials so that
+	// bad flag values fail fast (and unit tests don't need API keys).
 	body, err := buildNotebookBody(notebooksCreateFlags.name, notebooksCreateFlags.metric,
 		notebooksCreateFlags.start, notebooksCreateFlags.end, notebooksCreateFlags.liveSpan,
 		notebooksCreateFlags.hlines, notebooksCreateFlags.vlines, notebooksCreateFlags.note)
 	if err != nil {
 		return err
 	}
+
+	client := newClient()
+	opts := GetOutputOptions()
 
 	respBytes, err := client.Post("/api/v1/notebooks", body, nil)
 	if err != nil {
@@ -476,15 +478,17 @@ func runNotebooksUpdate(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("--name is required")
 	}
 
-	client := newClient()
-	opts := GetOutputOptions()
-
+	// Validate/construct the request body before resolving credentials so that
+	// bad flag values fail fast (and unit tests don't need API keys).
 	body, err := buildNotebookBody(notebooksUpdateFlags.name, notebooksUpdateFlags.metric,
 		notebooksUpdateFlags.start, notebooksUpdateFlags.end, notebooksUpdateFlags.liveSpan,
 		notebooksUpdateFlags.hlines, notebooksUpdateFlags.vlines, notebooksUpdateFlags.note)
 	if err != nil {
 		return err
 	}
+
+	client := newClient()
+	opts := GetOutputOptions()
 
 	respBytes, err := client.Put("/api/v1/notebooks/"+notebookID, body, nil)
 	if err != nil {
