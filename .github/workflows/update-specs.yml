@@ -58,14 +58,20 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
-          git add specs/v1.yaml specs/v2.yaml
+          git add specs/
           git commit -m "chore: update Datadog OpenAPI specs $(date +%Y-%m-%d)"
-          git push origin "$BRANCH"
-          PR_URL=$(gh pr create \
-            --title "chore: update Datadog OpenAPI specs $(date +%Y-%m-%d)" \
-            --body "Automated weekly refresh of \`specs/v1.yaml\` and \`specs/v2.yaml\` from [DataDog/datadog-api-client-go](https://github.com/DataDog/datadog-api-client-go)." \
-            --base main \
-            --head "$BRANCH")
+          # --force so re-running the workflow on the same day refreshes the
+          # branch instead of failing on a non-fast-forward push.
+          git push --force origin "$BRANCH"
+          # Reuse the open PR for this branch if a previous run already created it.
+          PR_URL=$(gh pr list --head "$BRANCH" --state open --json url --jq '.[0].url' 2>/dev/null || true)
+          if [ -z "$PR_URL" ]; then
+            PR_URL=$(gh pr create \
+              --title "chore: update Datadog OpenAPI specs $(date +%Y-%m-%d)" \
+              --body "Automated weekly refresh of \`specs/v1.yaml\` and \`specs/v2.yaml\` from [DataDog/datadog-api-client-go](https://github.com/DataDog/datadog-api-client-go)." \
+              --base main \
+              --head "$BRANCH")
+          fi
           echo "pr_url=$PR_URL" >> "$GITHUB_OUTPUT"
           # Extract PR number from URL (e.g. https://github.com/owner/repo/pull/42)
           PR_NUMBER="${PR_URL##*/}"
